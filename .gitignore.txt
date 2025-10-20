@@ -1,0 +1,23 @@
+# Virtual Environment
+venv/
+.venv/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite database
+app-native.db
+*.sqlite3
+
+# Environment variables
+.env
+
+# IDE / Editor specific
+.vscode/
+.idea/
+
+# Data/Uploads (Optional)
+# data/
+# uploads/

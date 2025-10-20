@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" action="/admin/store/delete/{{ store_to_delete.id }}/confirm" class="card" style="max-width: 500px; margin: 2rem auto;">
+  <h2>Potwierdź usunięcie sklepu</h2>
+
+  <p>Czy na pewno chcesz trwale usunąć sklep <strong>{{ store_to_delete.name }} ({{ store_to_delete.number }})</strong>?</p>
+  <p style="color: #ffcc00;"><strong>Ostrzeżenie:</strong> Spowoduje to również nieodwracalne usunięcie wszystkich powiązanych pracowników, raportów zamknięcia oraz załączników dla tego sklepu.</p>
+
+  {% if error %}
+    <p style="color: red;"><strong>{{ error }}</strong></p>
+  {% endif %}
+
+  <label>Wprowadź swoje hasło ({{ current_user.username }}), aby potwierdzić:
+    <input type="password" name="password" required autofocus />
+  </label>
+
+  <div style="margin-top: 1rem;">
+      <button type="submit" style="background-color: #dc3545;">Potwierdź usunięcie</button>
+      <a href="/admin" class="btn" style="background-color: #6c757d;">Anuluj</a>
+  </div>
+</form>
+{% endblock %}

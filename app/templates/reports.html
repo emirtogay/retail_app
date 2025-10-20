@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Raporty</h2>
+
+<form method="get" action="/admin/reports" class="card">
+  <div class="grid">
+    <div>
+      <label>Sklep</label>
+      <select name="store_id">
+        <option value="">-- wszystkie --</option>
+        {% for s in stores %}
+          <option value="{{ s.id }}" {% if store_id and store_id|int == s.id %}selected{% endif %}>{{ s.name }} ({{ s.number }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div><label>Data od</label><input type="date" name="date_from" /></div>
+    <div><label>Data do</label><input type="date" name="date_to" /></div>
+  </div>
+  <button type="submit">Filtruj</button>
+  <a class="btn" href="/admin/export.csv">Eksport CSV</a>
+</form>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Data</th><th>Sklep</th><th>Pracownik</th>
+        <th>Sprz. dzienna</th><th>M-czna</th>
+        <th>Przyjęta (PLN/EUR/USD)</th>
+        <th>Konwój (PLN/EUR/USD)</th>
+        <th>Otwarcie</th><th>Zamknięcie</th><th>Miesiąc</th>
+        <th>Załącznik</th> </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.Closure.id }}</td>
+        <td>{{ r.Closure.date_of_day }}</td>
+        <td>{{ r.Closure.store_id }}</td>
+        <td>{{ r.Closure.clerk_id }}</td>
+        <td>{{ '%.2f'|format(r.Closure.fiscal_daily_sales) }}</td>
+        <td>{{ '%.2f'|format(r.Closure.fiscal_monthly_sales) }}</td>
+        <td>{{ '%.2f'|format(r.Closure.cash_received_pln) }}/{{ '%.2f'|format(r.Closure.cash_received_eur) }}/{{ '%.2f'|format(r.Closure.cash_received_usd) }}</td>
+        <td>{{ '%.2f'|format(r.Closure.cash_to_convoy_pln) }}/{{ '%.2f'|format(r.Closure.cash_to_convoy_eur) }}/{{ '%.2f'|format(r.Closure.cash_to_convoy_usd) }}</td>
+        <td>{{ '%.2f'|format(r.Closure.opening_cash) }}</td>
+        <td>{{ '%.2f'|format(r.Closure.closing_cash) }}</td>
+        <td>{{ 'TAK' if r.Closure.is_month_end else 'NIE' }}</td>
+        
+        <td>
+          {% if r.Attachment %}
+            <a href="/admin/attachment/{{ r.Attachment.id }}" target="_blank">Pobierz</a>
+          {% else %}
+            Brak
+          {% endif %}
+        </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

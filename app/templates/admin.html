@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Panel administratora</h2>
+
+{% if current_user.role in ('admin', 'superadmin') %}
+<section class="card">
+  <h3>Dodaj sklep</h3>
+  <form method="post" action="/admin/store/add">
+    <div class="grid">
+      <div><label>Nazwa</label><input type="text" name="name" required /></div>
+      <div><label>Numer</label><input type="text" name="number" required /></div>
+      <div><label>E-mail</label><input type="email" name="email" required /></div>
+    </div>
+    <h4>Połączenie POS</h4>
+    <div class="grid">
+      <div><label>DB URL</label><input type="text" name="pos_db_url" placeholder="postgresql+psycopg2://user:pass@host:5432/db" required /></div>
+      <div><label>Tabela</label><input type="text" name="pos_table" required /></div>
+      <div><label>Kolumna daty</label><input type="text" name="pos_date_column" required /></div>
+      <div><label>Kolumna kwoty</label><input type="text" name="pos_amount_column" required /></div>
+      <div><label>WHERE (opcjonalne)</label><input type="text" name="pos_where_extra" /></div>
+    </div>
+    <button type="submit">Zapisz sklep</button>
+  </form>
+</section>
+
+<section class="card">
+  <h3>Zarządzaj pracownikami</h3>
+  <h4>Dodaj pracownika</h4>
+  <form method="post" action="/admin/clerk/add">
+    <div class="grid">
+      <div>
+        <label>Sklep</label>
+        <select name="store_id" required>
+          <option value="">-- wybierz --</option>
+          {% for s in stores %}
+            <option value="{{ s.id }}">{{ s.name }} ({{ s.number }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Imię i nazwisko</label>
+        <input type="text" name="full_name" required />
+      </div>
+    </div>
+    <button type="submit">Dodaj</button>
+  </form>
+
+  <h4>Obecni pracownicy</h4>
+   <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Imię i Nazwisko</th>
+        <th>Sklep ID</th>
+        <th>Aktywny</th>
+        <th>Akcje</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for clerk in clerks %}
+      <tr>
+        <td>{{ clerk.id }}</td>
+        <td>{{ clerk.full_name }}</td>
+        <td>{{ clerk.store_id }}</td>
+        <td>{{ 'TAK' if clerk.is_active else 'NIE' }}</td>
+        <td class="action-cell">
+          {% if current_user.role == 'superadmin' %}
+            <form method="post" action="/admin/clerk/toggle-active/{{ clerk.id }}" style="display: block;">
+              <button type="submit" class="btn" style="padding: 4px 8px; font-size: 12px;">
+                {{ 'Dezaktywuj' if clerk.is_active else 'Aktywuj' }}
+              </button>
+            </form>
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+
+<section class="card">
+  <h3>Sklepy</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Nazwa</th><th>Numer</th><th>Email</th><th>POS URL</th><th>Test</th>
+        <th>Akcje</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in stores %}
+      <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.number }}</td>
+        <td>{{ s.email }}</td>
+        <td><code>{{ s.pos_db_url }}</code></td>
+        {% if current_user.role in ('admin', 'superadmin') %}
+          <td><a href="/admin/pos/test/{{ s.id }}">Testuj</a></td>
+        {% else %}
+          <td>-</td>
+        {% endif %}
+        <td class="action-cell">
+          {% if current_user.role == 'superadmin' %}
+            <a href="/admin/store/delete/{{ s.id }}/confirm" class="btn" style="padding: 4px 8px; font-size: 12px; background-color: #dc3545; display: inline-block;"> {# Changed to inline-block #}
+              Usuń
+            </a>
+            {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if current_user.role == 'superadmin' %}
+<section class="card">
+  <h3>Zarządzaj adminami</h3>
+
+  <h4>Dodaj nowego admina</h4>
+  <form method="post" action="/admin/user/add">
+    {% if user_add_error %}
+      <p style="color: red;"><strong>{{ user_add_error }}</strong></p>
+    {% endif %}
+    <div class="grid">
+      <div><label>Nazwa użytkownika</label><input type="text" name="username" required /></div>
+      <div><label>Hasło</label><input type="password" name="password" required /></div>
+      <div>
+        <label>Rola</label>
+        <select name="role" required>
+          <option value="admin">Admin</option>
+          <option value="viewer">Viewer</option>
+          <option value="superadmin">Superadmin</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit">Dodaj admina</button>
+  </form>
+
+  <h4>Obecni administratorzy</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Nazwa</th><th>Rola</th><th>Aktywny</th><th>Utworzony</th>
+        <th>Akcje</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in admin_users %}
+      <tr>
+        <td>{{ user.id }}</td>
+        <td>{{ user.username }}</td>
+        <td>{{ user.role }}</td>
+        <td>{{ 'TAK' if user.is_active else 'NIE' }}</td>
+        <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+        <td>
+          {% if user.id != current_user.id %}
+            <form method="post" action="/admin/user/toggle-active/{{ user.id }}" style="display: inline;">
+              <button type="submit" class="btn" style="padding: 4px 8px; font-size: 12px;">
+                {{ 'Dezaktywuj' if user.is_active else 'Aktywuj' }}
+              </button>
+            </form>
+            <a href="/admin/user/delete/{{ user.id }}/confirm" class="btn" style="padding: 4px 8px; font-size: 12px; background-color: #dc3545; display: inline; margin-left: 4px;">
+              Usuń
+            </a>
+          {% else %}
+            (Ty)
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% endblock %}

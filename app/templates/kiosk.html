@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Kiosk – raport dobowy</h2>
+
+<form method="get" action="/kiosk" class="card">
+  <label>Sklep</label>
+  <select name="store_id" required>
+    <option value="">-- wybierz sklep --</option>
+    {% for s in stores %}
+      <option value="{{ s.id }}" {% if selected_store and selected_store.id == s.id %}selected{% endif %}>{{ s.name }} ({{ s.number }})</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Wybierz</button>
+</form>
+
+{% if selected_store %}
+<form method="post" action="/kiosk/submit" class="card" enctype="multipart/form-data">
+  <input type="hidden" name="store_id" value="{{ selected_store.id }}"/>
+  <label>Data dnia</label>
+  <input type="date" name="date_of_day" value="{{ today }}" required />
+
+  <label>Osoba zamykająca</label>
+  <select name="clerk_id" required>
+    <option value="">-- wybierz pracownika --</option>
+    {% for c in clerks %}
+      <option value="{{ c.id }}">{{ c.full_name }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Sprzedaż dzienna (POS) [PLN] – tylko do odczytu</label>
+  <input type="number" step="0.01" name="fiscal_daily_sales" value="{{ daily_sales }}" readonly />
+
+  <label>Gotówka na otwarcie kasy [PLN]</label>
+  <input type="number" step="0.01" name="opening_cash" value="{{ opening_cash }}" required />
+
+  <fieldset>
+    <legend>Przyjęta gotówka (obowiązkowe)</legend>
+    <div class="grid">
+      <div><label>PLN</label><input type="number" step="0.01" name="cash_received_pln" value="0.00" required /></div>
+      <div><label>EUR</label><input type="number" step="0.01" name="cash_received_eur" value="0.00" required /></div>
+      <div><label>USD</label><input type="number" step="0.01" name="cash_received_usd" value="0.00" required /></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Gotówka do konwoju</legend>
+    <div class="grid">
+      <div><label>PLN</label><input type="number" step="0.01" name="cash_to_convoy_pln" value="0.00" required /></div>
+      <div><label>EUR</label><input type="number" step="0.01" name="cash_to_convoy_eur" value="0.00" required /></div>
+      <div><label>USD</label><input type="number" step="0.01" name="cash_to_convoy_usd" value="0.00" required /></div>
+    </div>
+  </fieldset>
+
+  <label>Gotówka na zamknięcie kasy [PLN]</label>
+  <input type="number" step="0.01" name="closing_cash" value="0.00" required />
+
+  <div class="row" style="margin-top: 1rem; margin-bottom: 1rem;"> 
+    <label>
+      <input type="checkbox" name="is_month_end" value="true" {% if is_month_end_required %}required{% endif %}/> 
+      Zamknięcie miesiąca (wymagane w ostatnim dniu miesiąca)
+    </label>
+  </div>
+  <label>Załącznik (skan raportu)
+    <input type="file" name="attachment_file" />
+  </label>
+
+  <button type="submit">Wyślij zgłoszenie</button>
+</form>
+{% endif %}
+
+{% endblock %}

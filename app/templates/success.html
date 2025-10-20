@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Zgłoszenie zapisane</h2>
+<p>ID: {{ obj.id }}</p>
+<p>Data: {{ obj.date_of_day }}</p>
+<p>Sklep ID: {{ obj.store_id }} | Pracownik ID: {{ obj.clerk_id }}</p>
+<a href="/kiosk">Wróć do kiosku</a>
+{% endblock %}

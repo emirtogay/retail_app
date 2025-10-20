@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" action="/admin/user/delete/{{ user_to_delete.id }}/confirm" class="card" style="max-width: 500px; margin: 2rem auto;">
+  <h2>Potwierdź usunięcie użytkownika</h2>
+
+  <p>Czy na pewno chcesz trwale usunąć użytkownika <strong>{{ user_to_delete.username }}</strong>?</p>
+  <p>Tej akcji nie można cofnąć.</p>
+
+  {% if error %}
+    <p style="color: red;"><strong>{{ error }}</strong></p>
+  {% endif %}
+
+  <label>Wprowadź swoje hasło ({{ current_user.username }}), aby potwierdzić:
+    <input type="password" name="password" required autofocus />
+  </label>
+
+  <div style="margin-top: 1rem;">
+      <button type="submit" style="background-color: #dc3545;">Potwierdź usunięcie</button>
+      <a href="/admin" class="btn" style="background-color: #6c757d;">Anuluj</a>
+  </div>
+</form>
+{% endblock %}

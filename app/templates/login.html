@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form method="post" action="/admin/login" class="card" style="max-width: 500px; margin: 2rem auto;">
+  <h2>Logowanie do panelu admina</h2>
+
+  {% if error %}
+    <p style="color: var(--pico-color-red-500);"><strong>{{ error }}</strong></p>
+  {% endif %}
+
+  <label>Nazwa użytkownika
+    <input type="text" name="username" required />
+  </label>
+  
+  <label>Hasło
+    <input type="password" name="password" required />
+  </label>
+
+  <button type="submit">Zaloguj się</button>
+</form>
+
+{% endblock %}
