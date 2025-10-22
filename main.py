@@ -259,7 +259,7 @@ def kiosk_submit(request: Request, db: Session = Depends(get_db),
         save_path = os.path.join(UPLOADS_DIR, unique_name)
         try:
             with open(save_path, "wb") as buffer: shutil.copyfileobj(attachment_file.file, buffer)
-        except Exception as e: pass # Add logging later
+        except Exception as e: pass 
         finally: attachment_file.file.close()
         db.add(Attachment(closure_id=closure.id, original_filename=attachment_file.filename, stored_filename=unique_name)); db.commit()
     return RedirectResponse(url=f"/kiosk/success?id={closure.id}", status_code=303)
